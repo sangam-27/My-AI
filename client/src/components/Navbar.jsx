@@ -13,7 +13,7 @@ const Navbar = () => {
       <img
         src={assets.logo}
         alt="logo"
-        className="cursor-pointer w-32 sm:w-44"
+        className="cursor-pointer w-32 sm:w-44 scale-[1.5]"
         onClick={() => navigate("/")}
       />
 
