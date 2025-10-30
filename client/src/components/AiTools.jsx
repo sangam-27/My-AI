@@ -7,6 +7,8 @@ const AiTools = () => {
   const navigate = useNavigate();
   const { user } = useUser();
 
+  console.log(AiToolsData)
+
   return (
     <div className="px-4 sm:px-20 xl:px-32 my-24">
       <div className="text-center">

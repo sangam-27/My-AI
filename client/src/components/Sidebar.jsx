@@ -1,5 +1,5 @@
 import { Protect, useClerk, useUser } from '@clerk/clerk-react'
-import { Eraser, FileText, Hash, House, Image, LogOut, Scissors, SquarePen, Users } from 'lucide-react'
+import { Eraser, FileText, Hash, House, Image, LogOut, Scissors, SquarePen, Users,CodeXml } from 'lucide-react'
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 
@@ -11,12 +11,14 @@ const navItems = [
   { to: '/ai/remove-background', label: 'Remove Background', Icon: Eraser },
   { to: '/ai/remove-objects', label: 'Remove Objects', Icon: Scissors },
   { to: '/ai/review-resume', label: 'Review Resume', Icon: FileText },
+  { to: '/ai/code-review', label: 'Review Code', Icon: CodeXml },
   { to: '/ai/community', label: 'Community', Icon: Users },
 ]
 
 const Sidebar = ({ sidebar, setSidebar }) => {
   const { user } = useUser()
   const { signOut, openUserProfile } = useClerk()
+
 
   return (
     <div

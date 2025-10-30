@@ -1,11 +1,11 @@
-import logo from "./logo.svg";
+import logo from "./no-bg-logo.png";
 import gradientBackground from "./gradientBackground.png";
 import user_group from "./user_group.png";
 import star_icon from "./star_icon.svg";
 import star_dull_icon from "./star_dull_icon.svg";
 import profile_img_1 from "./profile_img_1.png";
 import arrow_icon from "./arrow_icon.svg";
-import { SquarePen, Hash, Image, Eraser, Scissors, FileText } from 'lucide-react'
+import { SquarePen, Hash, Image, Eraser, Scissors, FileText, CodeXml } from 'lucide-react'
 import ai_gen_img_1 from "./ai_gen_img_1.png";
 import ai_gen_img_2 from "./ai_gen_img_2.png";
 import ai_gen_img_3 from "./ai_gen_img_3.png";
@@ -62,7 +62,17 @@ export const AiToolsData = [
         Icon: FileText,
         bg: { from: '#12B7AC', to: '#08B6CE' },
         path: '/ai/review-resume'
-    }
+    },
+    {
+    title: "AI Code Reviewer",
+    description: "Improve code quality and find bugs faster with AI-powered code analysis and suggestions.",
+    Icon: CodeXml, 
+    bg: {
+        "from": "#FFC700", 
+        "to": "#FF9800"
+    },
+    path: "/ai/code-review"
+}
 ]
 
 export const dummyTestimonialData = [

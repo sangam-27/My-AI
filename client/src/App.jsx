@@ -10,9 +10,8 @@ import RemoveBackground from "./pages/RemoveBackground";
 import RemoveObjects from "./pages/RemoveObjects";
 import ReviewResume from "./pages/ReviewResume";
 import Community from "./pages/Community";
-import { useAuth } from "@clerk/clerk-react";
-import { useEffect } from "react";
 import {Toaster} from 'react-hot-toast'
+import ReviewCode from "./pages/ReviewCode";
 
 
 
@@ -31,6 +30,7 @@ const App = () => {
         <Route path="remove-background" element={<RemoveBackground/>} />
         <Route path="remove-objects" element={<RemoveObjects/>} />
         <Route path="review-resume" element={<ReviewResume/>} />
+        <Route path="code-review" element={<ReviewCode/>} />
         <Route path="community" element={<Community/>} />
 
 
