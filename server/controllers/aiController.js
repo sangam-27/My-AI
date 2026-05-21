@@ -7,9 +7,23 @@ import fs from 'fs'
 import pdf from 'pdf-parse/lib/pdf-parse.js'
 import FormData from "form-data";
 
+const apiKey = process.env.GEMINI_API_KEY || "";
+let baseURL = process.env.AI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai/";
+let aiModel = process.env.AI_MODEL || "gemini-2.0-flash";
+
+if (!process.env.AI_BASE_URL || !process.env.AI_MODEL) {
+  if (apiKey.startsWith("gsk_")) {
+    if (!process.env.AI_BASE_URL) baseURL = "https://api.groq.com/openai/v1";
+    if (!process.env.AI_MODEL) aiModel = "llama-3.3-70b-versatile";
+  } else if (apiKey.startsWith("xai-")) {
+    if (!process.env.AI_BASE_URL) baseURL = "https://api.x.ai/v1";
+    if (!process.env.AI_MODEL) aiModel = "grok-2-1212";
+  }
+}
+
 const AI = new OpenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+  apiKey: apiKey,
+  baseURL: baseURL,
 });
 
 export const generateArticle = async (req, res) => {
@@ -27,7 +41,7 @@ export const generateArticle = async (req, res) => {
     }
 
     const response = await AI.chat.completions.create({
-      model: "gemini-2.0-flash",
+      model: aiModel,
       messages: [
         {
           role: "user",
@@ -51,7 +65,7 @@ export const generateArticle = async (req, res) => {
 
     res.json({ success: true, content });
   } catch (error) {
-    console.log(error.message);
+    console.error("❌ Error in generateArticle:", error);
     res.json({ success: false, message: error.message });
   }
 };
@@ -71,7 +85,7 @@ export const generateBlogTitle = async (req, res) => {
     }
 
     const response = await AI.chat.completions.create({
-      model: "gemini-2.0-flash",
+      model: aiModel,
       messages: [
         {
           role: "user",
@@ -95,7 +109,7 @@ export const generateBlogTitle = async (req, res) => {
 
     res.json({ success: true, content });
   } catch (error) {
-    console.log(error.message);
+    console.error("❌ Error in generateBlogTitle:", error);
     res.json({ success: false, message: error.message });
   }
 };
@@ -248,7 +262,7 @@ export const resumeReview = async (req, res) => {
       const prompt = `Review the following resume and provide constructive feedback on its strengths, weaknesses, and ares for improvement. Resume Content: \n\n${pdfData.text}`
 
       const response = await AI.chat.completions.create({
-        model: "gemini-2.0-flash",
+        model: aiModel,
         messages: [
           {
             role: "user",
@@ -265,7 +279,53 @@ export const resumeReview = async (req, res) => {
   
       res.json({ success: true, content });
     } catch (error) {
-      console.log(error.message);
+      console.error("❌ Error in resumeReview:", error);
       res.json({ success: false, message: error.message });
     }
   };
+
+export const codeReview = async (req, res) => {
+  try {
+    const { userId } = req.auth();
+    const { code } = req.body;
+    const plan = req.plan;
+    const free_usage = req.free_usage;
+
+    if (plan !== "premium" && free_usage >= 10) {
+      return res.json({
+        success: false,
+        message: "Limit reached. Upgrade to continue.",
+      });
+    }
+
+    const prompt = `Review the following code and provide constructive feedback on its quality, design patterns, potential bugs, security vulnerabilities, and areas for optimization:\n\n\`\`\`\n${code}\n\`\`\``;
+
+    const response = await AI.chat.completions.create({
+      model: aiModel,
+      messages: [
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      temperature: 0.7,
+      max_tokens: 1500,
+    });
+
+    const content = response.choices[0].message.content;
+
+    await sql` INSERT INTO creations (user_id, prompt,content,type) VALUES (${userId}, 'Review code snippet', ${content}, 'code-review')`;
+    if (plan !== "premium") {
+      await clerkClient.users.updateUserMetadata(userId, {
+        privateMetadata: {
+          free_usage: free_usage + 1,
+        },
+      });
+    }
+
+    res.json({ success: true, content });
+  } catch (error) {
+    console.error("❌ Error in codeReview:", error);
+    res.json({ success: false, message: error.message });
+  }
+};
